@@ -13,6 +13,15 @@ Esa versión tenía una función de "liberar memoria" que causaba los cuadros ma
 
 Para actualizar el repositorio que ya creaste: ábrelo en GitHub → **Add file → Upload files**, arrastra el contenido de este zip (reemplaza los archivos) y pulsa **Commit changes**. La compilación empieza sola.
 
+## Si el juego dice "Invalid File" al instalarlo
+
+Revisa estas cosas, en orden:
+
+1. En la pestaña **Actions** de GitHub, la última ejecución debe tener **todo en ✅** (Windows, macOS, iOS, Android32, Android64 y "Juntar todo en un archivo"). Si algo falló, no se genera el archivo completo.
+2. Baja hasta **Artifacts** y descarga solo **Mod-listo**. Los demás archivos de esa lista son partes sueltas y no sirven.
+3. Descomprime `Mod-listo.zip` y usa el `.geode` que sale adentro. No cambies el nombre del archivo ni renombres el zip.
+4. En vez de usar el botón de instalar desde dentro del juego, copia el `.geode` directamente a `Android/media/com.geode.launcher/game/geode/mods/`, abre el juego y entra a Geode → **Mods**. Si hay un problema, el mod aparece en la lista con un mensaje de error; mándame una captura.
+
 ## Paso 1: subir el proyecto a GitHub
 
 1. Crea una cuenta en https://github.com (si no tienes).
