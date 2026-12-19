@@ -1,0 +1,92 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "usuario.boost-fps",
+	"name": "Boost FPS",
+	"version": "v1.0.0",
+	"developer": "Usuario",
+	"description": "Contador de FPS en pantalla y ajustes para que el juego vaya más ligero en cualquier dispositivo.",
+	"tags": [
+		"performance",
+		"utility"
+	],
+	"settings": {
+		"show-fps": {
+			"type": "bool",
+			"name": "Mostrar FPS",
+			"description": "Muestra el contador de FPS en pantalla.",
+			"default": true
+		},
+		"fps-position": {
+			"type": "string",
+			"name": "Posición del contador",
+			"description": "Esquina de la pantalla donde aparece el contador.",
+			"default": "Arriba izquierda",
+			"one-of": [
+				"Arriba izquierda",
+				"Arriba derecha",
+				"Abajo izquierda",
+				"Abajo derecha"
+			]
+		},
+		"fps-scale": {
+			"type": "float",
+			"name": "Tamaño del contador",
+			"default": 0.4,
+			"min": 0.2,
+			"max": 1,
+			"control": {
+				"slider": true
+			}
+		},
+		"fps-opacity": {
+			"type": "int",
+			"name": "Opacidad del contador (%)",
+			"default": 80,
+			"min": 10,
+			"max": 100,
+			"control": {
+				"slider": true
+			}
+		},
+		"fps-details": {
+			"type": "bool",
+			"name": "Mostrar detalles",
+			"description": "Agrega los FPS mínimos de los últimos instantes y el tiempo por fotograma en milisegundos.",
+			"default": false
+		},
+		"fps-color": {
+			"type": "bool",
+			"name": "Color según rendimiento",
+			"description": "Verde = va fluido, amarillo = va justo, rojo = va mal.",
+			"default": true
+		},
+		"fps-cap-level": {
+			"type": "int",
+			"name": "Límite de FPS dentro de niveles",
+			"description": "0 = no tocar la configuración del juego. Valores típicos: 30, 45, 60. Útil en dispositivos que se calientan.",
+			"default": 0,
+			"min": 0,
+			"max": 360
+		},
+		"fps-cap-menu": {
+			"type": "int",
+			"name": "Límite de FPS en menús",
+			"description": "0 = no tocar la configuración del juego. Poner 30 ahorra batería y calor, porque los menús no necesitan más.",
+			"default": 0,
+			"min": 0,
+			"max": 360
+		},
+		"free-memory": {
+			"type": "bool",
+			"name": "Liberar memoria al salir de un nivel",
+			"description": "Al salir de un nivel descarga las texturas que ya no se usan. Ayuda en dispositivos con poca RAM.",
+			"default": true
+		}
+	}
+}
