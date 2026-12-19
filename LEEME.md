@@ -3,6 +3,16 @@
 Este proyecto es el código del mod. Para usarlo hay que "compilarlo" (convertirlo en un archivo `.geode`).
 No necesitas instalar nada en tu computadora: lo hace GitHub gratis.
 
+## Si ya tenías la versión 1.0.0
+
+Esa versión tenía una función de "liberar memoria" que causaba los cuadros magenta y negros. Esta versión 1.0.1 la quita.
+
+1. Borra el `usuario.boost-fps.geode` viejo de la carpeta `mods`.
+2. Reinicia el juego: los cuadros desaparecen al reiniciar, porque las texturas se vuelven a cargar.
+3. Compila esta versión nueva (Paso 1 y 2) e instálala (Paso 3).
+
+Para actualizar el repositorio que ya creaste: ábrelo en GitHub → **Add file → Upload files**, arrastra el contenido de este zip (reemplaza los archivos) y pulsa **Commit changes**. La compilación empieza sola.
+
 ## Paso 1: subir el proyecto a GitHub
 
 1. Crea una cuenta en https://github.com (si no tienes).
@@ -33,14 +43,15 @@ Dentro del juego: Geode → Mods → Boost FPS → ajustes.
 
 | Ajuste | Qué hace |
 |---|---|
-| Mostrar FPS | Enciende o apaga el contador |
-| Posición / Tamaño / Opacidad | Cómo se ve el contador |
+| Forzar modo de bajo detalle | Mantiene activado el bajo detalle del juego. Es lo que más FPS da |
+| Calidad de partículas | Normal, Reducida (mitad), Muy reducida (cuarta parte) o Ninguna |
+| Límite de FPS en niveles / menús | 0 = no toca nada. En menús, 30 ahorra batería y calor |
+| Mostrar FPS, posición, tamaño, opacidad | Cómo se ve el contador |
 | Mostrar detalles | Agrega FPS mínimos y milisegundos por fotograma |
 | Color según rendimiento | Verde, amarillo o rojo |
-| Límite de FPS en niveles / menús | 0 = no toca nada. En menús, 30 ahorra batería y calor |
-| Liberar memoria al salir de un nivel | Descarga texturas sin uso |
 
 ## Notas
 
 - Hecho para **Geode v6.1.0** y **Geometry Dash 2.2091**. Si tu juego tiene otra versión, el mod no se cargará.
-- Para ir todavía más ligero, activa también la opción de bajo detalle del propio juego en sus ajustes.
+- El bajo detalle y las partículas reducidas cambian cómo se ve el juego. Si prefieres más calidad, desactívalos en los ajustes.
+- Si cambias la calidad de partículas, se aplica por completo al volver a entrar a un nivel.

@@ -8,7 +8,7 @@
 	},
 	"id": "usuario.boost-fps",
 	"name": "Boost FPS",
-	"version": "v1.0.0",
+	"version": "v1.0.1",
 	"developer": "Usuario",
 	"description": "Contador de FPS en pantalla y ajustes para que el juego vaya más ligero en cualquier dispositivo.",
 	"tags": [
@@ -16,6 +16,40 @@
 		"utility"
 	],
 	"settings": {
+		"low-detail": {
+			"type": "bool",
+			"name": "Forzar modo de bajo detalle",
+			"description": "Mantiene activado el modo de bajo detalle del juego. Es el ajuste que más FPS da en dispositivos modestos, a cambio de quitar algunos efectos visuales.",
+			"default": true
+		},
+		"particles": {
+			"type": "string",
+			"name": "Calidad de partículas",
+			"description": "Normal = como el juego. Reducida = la mitad de partículas. Muy reducida = una cuarta parte. Ninguna = no se dibujan. Los cambios se aplican por completo al volver a entrar a un nivel.",
+			"default": "Reducida",
+			"one-of": [
+				"Normal",
+				"Reducida",
+				"Muy reducida",
+				"Ninguna"
+			]
+		},
+		"fps-cap-level": {
+			"type": "int",
+			"name": "Límite de FPS dentro de niveles",
+			"description": "0 = no tocar la configuración del juego. Valores típicos: 30, 45, 60. Útil en dispositivos que se calientan.",
+			"default": 0,
+			"min": 0,
+			"max": 360
+		},
+		"fps-cap-menu": {
+			"type": "int",
+			"name": "Límite de FPS en menús",
+			"description": "0 = no tocar la configuración del juego. Poner 30 ahorra batería y calor, porque los menús no necesitan más.",
+			"default": 0,
+			"min": 0,
+			"max": 360
+		},
 		"show-fps": {
 			"type": "bool",
 			"name": "Mostrar FPS",
@@ -64,28 +98,6 @@
 			"type": "bool",
 			"name": "Color según rendimiento",
 			"description": "Verde = va fluido, amarillo = va justo, rojo = va mal.",
-			"default": true
-		},
-		"fps-cap-level": {
-			"type": "int",
-			"name": "Límite de FPS dentro de niveles",
-			"description": "0 = no tocar la configuración del juego. Valores típicos: 30, 45, 60. Útil en dispositivos que se calientan.",
-			"default": 0,
-			"min": 0,
-			"max": 360
-		},
-		"fps-cap-menu": {
-			"type": "int",
-			"name": "Límite de FPS en menús",
-			"description": "0 = no tocar la configuración del juego. Poner 30 ahorra batería y calor, porque los menús no necesitan más.",
-			"default": 0,
-			"min": 0,
-			"max": 360
-		},
-		"free-memory": {
-			"type": "bool",
-			"name": "Liberar memoria al salir de un nivel",
-			"description": "Al salir de un nivel descarga las texturas que ya no se usan. Ayuda en dispositivos con poca RAM.",
 			"default": true
 		}
 	}

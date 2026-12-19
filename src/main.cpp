@@ -1,5 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CCDirector.hpp>
+#include <Geode/modify/CCParticleSystemQuad.hpp>
 
 #include <algorithm>
 #include <chrono>
@@ -29,9 +30,11 @@ namespace {
 		double originalInterval = 0.0;
 		int64_t appliedCap = 0;
 
-		// limpieza de memoria
+		// modo de bajo detalle
+		bool perfForced = false;
+		bool perfSaved = false;
+
 		bool wasInLevel = false;
-		double cleanupTimer = -1.0; // < 0 = no hay limpieza pendiente
 	};
 
 	State& state() {
@@ -42,6 +45,35 @@ namespace {
 	template <class T>
 	T setting(char const* key) {
 		return Mod::get()->getSettingValue<T>(key);
+	}
+
+	// ---------- calidad de partículas ----------
+	// 0 = normal, 1 = reducida, 2 = muy reducida, 3 = ninguna, -1 = aún sin leer
+
+	int g_particleMode = -1;
+
+	int parseParticleMode(std::string const& v) {
+		if (v == "Reducida") return 1;
+		if (v == "Muy reducida") return 2;
+		if (v == "Ninguna") return 3;
+		return 0;
+	}
+
+	int particleMode() {
+		if (g_particleMode < 0) {
+			g_particleMode = parseParticleMode(setting<std::string>("particles"));
+		}
+		return g_particleMode;
+	}
+
+	unsigned int scaleParticleCount(unsigned int total) {
+		if (total == 0) return 0;
+		switch (particleMode()) {
+			case 1: return std::max(1u, total / 2);
+			case 2: return std::max(1u, total / 4);
+			case 3: return std::min(total, 4u); // no se dibujan, así que casi no los calculamos
+			default: return total;
+		}
 	}
 
 	// ---------- límite de FPS ----------
@@ -68,6 +100,26 @@ namespace {
 			director->setAnimationInterval(s.originalInterval);
 			s.intervalSaved = false;
 			s.appliedCap = 0;
+		}
+	}
+
+	// ---------- modo de bajo detalle ----------
+
+	void applyLowDetail() {
+		auto& s = state();
+		auto gm = GameManager::get();
+		if (!gm) return;
+
+		if (setting<bool>("low-detail")) {
+			if (!s.perfForced) {
+				s.perfSaved = gm->m_performanceMode;
+				s.perfForced = true;
+			}
+			gm->m_performanceMode = true;
+		}
+		else if (s.perfForced) {
+			gm->m_performanceMode = s.perfSaved;
+			s.perfForced = false;
 		}
 	}
 
@@ -149,23 +201,14 @@ namespace {
 		layoutLabel();
 	}
 
-	// ---------- limpieza de memoria ----------
-
-	void freeUnusedMemory() {
-		CCSpriteFrameCache::sharedSpriteFrameCache()->removeUnusedSpriteFrames();
-		CCTextureCache::sharedTextureCache()->removeUnusedTextures();
-		log::debug("Boost FPS: texturas sin uso liberadas");
-	}
-
 	// ---------- se ejecuta una vez por fotograma ----------
 
 	void onFrame() {
 		auto& s = state();
 
 		auto now = Clock::now();
-		double dt = 0.0;
 		if (s.hasLast) {
-			dt = std::chrono::duration<double>(now - s.last).count();
+			double dt = std::chrono::duration<double>(now - s.last).count();
 			s.accum += dt;
 			s.frames += 1;
 			s.worst = std::max(s.worst, dt);
@@ -178,21 +221,7 @@ namespace {
 		// cambio entre menú y nivel
 		if (inLevel != s.wasInLevel) {
 			applyFrameCap(inLevel);
-			if (!inLevel && setting<bool>("free-memory")) {
-				s.cleanupTimer = 0.75; // esperamos un momento a que el juego suelte el nivel
-			}
-			else if (inLevel) {
-				s.cleanupTimer = -1.0;
-			}
 			s.wasInLevel = inLevel;
-		}
-
-		// limpieza pendiente
-		if (s.cleanupTimer >= 0.0) {
-			s.cleanupTimer -= dt;
-			if (s.cleanupTimer < 0.0 && !inLevel) {
-				freeUnusedMemory();
-			}
 		}
 
 		// mantener el contador visible al cambiar de escena
@@ -200,11 +229,13 @@ namespace {
 			attachToRunningScene();
 		}
 
-		// actualizar el texto 4 veces por segundo
+		// 4 veces por segundo: actualizar texto y leer los ajustes
 		if (s.accum >= 0.25 && s.frames > 0) {
 			double fps = static_cast<double>(s.frames) / s.accum;
 			refreshLabel(fps, s.worst, inLevel);
-			applyFrameCap(inLevel); // por si el usuario cambió el ajuste
+			applyFrameCap(inLevel);
+			applyLowDetail();
+			g_particleMode = parseParticleMode(setting<std::string>("particles"));
 			s.accum = 0.0;
 			s.frames = 0;
 			s.worst = 0.0;
@@ -212,9 +243,22 @@ namespace {
 	}
 }
 
+// Una vez por fotograma dibujado
 class $modify(BoostDirector, CCDirector) {
 	void drawScene() {
 		CCDirector::drawScene();
 		onFrame();
+	}
+};
+
+// Partículas más ligeras
+class $modify(BoostParticles, CCParticleSystemQuad) {
+	bool initWithTotalParticles(unsigned int numberOfParticles, bool unk) {
+		return CCParticleSystemQuad::initWithTotalParticles(scaleParticleCount(numberOfParticles), unk);
+	}
+
+	void draw() {
+		if (particleMode() == 3) return; // "Ninguna": no se dibujan
+		CCParticleSystemQuad::draw();
 	}
 };
